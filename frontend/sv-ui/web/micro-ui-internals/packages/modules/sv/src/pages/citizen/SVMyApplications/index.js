@@ -10,6 +10,12 @@ const STATUS_OPTIONS = [
   ...applicationStatuses.map(({ i18nKey }) => ({ code: i18nKey, i18nKey })),
 ];
 
+/**
+ * Lists the citizen's Street Vending applications by application number and status.
+ * Draft status loads only drafts, a workflow status loads only submitted records,
+ * and clearing the status loads both.
+ * @returns {React.ReactElement} Application filters and results.
+ */
 export const SVMyApplications = () => {
   const { t } = useTranslation();
   const navigate = Digit.Hooks.useCustomNavigate();
@@ -37,7 +43,8 @@ export const SVMyApplications = () => {
   const submitted = Digit.Hooks.sv.useSvSearchApplication({
     filters: {
       ...filters,
-      ...(submittedStatus && { status: submittedStatus }),
+      // SV search matches the stored workflow status exactly. The backend uses INPECTIONPENDING.
+      ...(submittedStatus && { status: submittedStatus === "INSPECTIONPENDING" ? "INPECTIONPENDING" : submittedStatus }),
       isDraftApplication: false,
       sortOrder: "ASC",
     },
@@ -93,7 +100,7 @@ export const SVMyApplications = () => {
       </header>
 
       <section className="sv-citizen-application-panel" aria-labelledby="sv-application-filters">
-        <h2 id="sv-application-filters" className="sv-citizen-application-panel-heading">{t("SV_APPLICATIONS_FILTERS", { defaultValue: "Application filters" })}</h2>
+        <h2 id="sv-application-filters" className="sv-citizen-application-panel-heading">{t("SV_APPLICATIONS_FILTERS")}</h2>
         <form className="sv-citizen-application-search" onSubmit={handleSearch}>
           <div className="sv-citizen-application-search-fields">
             <div>
@@ -107,7 +114,7 @@ export const SVMyApplications = () => {
                   selected={STATUS_OPTIONS.find(({ code }) => code === statusTerm)}
                   select={({ code }) => setStatusTerm(code)}
                   option={STATUS_OPTIONS}
-                  placeholder="Select"
+                  placeholder={t("CS_COMMON_SELECT")}
                   optionKey="i18nKey"
                   className="sv-application-status-filter"
                   t={t}

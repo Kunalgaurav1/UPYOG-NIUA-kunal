@@ -56,17 +56,18 @@ export default function SVSavedAddress({ addresses, section, savedValue, review,
             <label>
               <input type="radio" name={section + "-choice"} checked={selection === "new"}
                 onChange={() => { setNewAddress({}); setSelection("new"); }} />
-              <span>{t("SV_ADD_NEW_ADDRESS", { defaultValue: "Add new address" })}</span>
+              <span>{t("SV_ADD_NEW_ADDRESS")}</span>
             </label>
           )}
         </div>
+        {selection === "new" && <div className="sv-saved-address-new-form">{renderForm(newAddress)}</div>}
         {sameAsPermanent && (
           <div className="sv-saved-address-preview" role="status">
             {permanent ? [...new Set([
               permanent.houseNo, permanent.addressline1, permanent.addressline2, permanent.streetName,
               permanent.locality?.name || permanent.locality?.code, permanent.city?.name || permanent.city?.code, permanent.pincode,
-            ].filter(Boolean))].join(", ") || t("SV_SELECT_PERMANENT_ADDRESS", { defaultValue: "Choose or enter a permanent address first." })
-              : t("SV_SELECT_PERMANENT_ADDRESS", { defaultValue: "Choose or enter a permanent address first." })}
+            ].filter(Boolean))].join(", ") || t("SV_SELECT_PERMANENT_ADDRESS")
+              : t("SV_SELECT_PERMANENT_ADDRESS")}
           </div>
         )}
         {!sameAsPermanent && (
@@ -88,9 +89,7 @@ export default function SVSavedAddress({ addresses, section, savedValue, review,
           </div>
         )}
       </fieldset>
-      {selection === "new"
-        ? renderForm(newAddress)
-        : <form data-sv-incomplete={!value} onSubmit={(event) => event.preventDefault()} />}
+      {selection !== "new" && <form data-sv-incomplete={!value} onSubmit={(event) => event.preventDefault()} />}
     </div>
   );
 }
